@@ -38,7 +38,7 @@ int main(int argc, char *argv[]){
 		exit(EXIT_FAILURE);
 	}
 	if (output_is_subgraph){
-		success = is_subgraph_to(output_graph, premise_graph);
+		success = BRDFGC_is_subgraph_to(output_graph, premise_graph);
 	} else {
 		success = compare_triples(premise_graph, output_graph);
 	}

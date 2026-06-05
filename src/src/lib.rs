@@ -334,7 +334,7 @@ pub extern "C" fn compare_triples(
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn is_subgraph_to(
+pub extern "C" fn BRDFGC_is_subgraph_to(
     sub_graph: *mut TripleStream, super_graph: *mut TripleStream)
     -> bool
 {
