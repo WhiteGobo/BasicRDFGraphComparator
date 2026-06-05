@@ -1,0 +1,2 @@
+<http://example.org/example#a> <http://example.org/example#p> "this is a plain literal" .
+<http://example.org/example#b> <http://example.org/example#p> "this is another plain literal" .

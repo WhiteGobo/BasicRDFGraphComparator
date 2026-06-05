@@ -50,3 +50,8 @@ void append_TripleStream(const char *subject_value,
  * Check Isomorphims of the given rdf graphs.
  */
 bool compare_triples(TripleStream *first, TripleStream *second);
+
+/**
+ * Check if rdf sub_graph is isomorph to a subgraph of rdf super_graph.
+ */
+bool is_subgraph_to(TripleStream *sub_graph, TripleStream *super_graph);

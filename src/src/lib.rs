@@ -318,29 +318,37 @@ pub extern "C" fn compare_triples(
     first: *mut TripleStream, second: *mut TripleStream)
     -> bool
 {
-use petgraph::algo::is_isomorphic_matching;
-use petgraph::algo::is_isomorphic;
-    eprintln!("create graph 1");
+    use petgraph::algo::is_isomorphic_matching;
     let g1 = match my_create_graph(unsafe{&(*first).triples}){
         Ok(x) => x,
         Err(_) => {return false;},
     };
-    eprintln!("create graph 2");
     let g2 = match my_create_graph(unsafe{&(*second).triples}) {
         Ok(x) => x,
         Err(_) => {return false;},
     };
-    eprintln!("compare graphs:");
-    eprintln!("{} {} {} {}", g1.node_count(), g2.node_count(), g1.edge_count(), g2.edge_count());
     let ret = is_isomorphic_matching(
         &g1, &g2,
         compare_nodeweight, compare_edgeweight);
-    eprintln!("compare graphs complete {}:", ret);
-    for (n1, n2, e) in g1.all_edges() {
-        eprintln!("qwertz1 {} {} {}", n1, n2, e);
-    }
-    for (n1, n2, e) in g2.all_edges() {
-        eprintln!("qwertz2 {} {} {}", n1, n2, e);
-    }
+    ret
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn is_subgraph_to(
+    sub_graph: *mut TripleStream, super_graph: *mut TripleStream)
+    -> bool
+{
+    use petgraph::algo::is_isomorphic_subgraph_matching;
+    let superg = match my_create_graph(unsafe{&(*super_graph).triples}){
+        Ok(x) => x,
+        Err(_) => {return false;},
+    };
+    let subg = match my_create_graph(unsafe{&(*sub_graph).triples}) {
+        Ok(x) => x,
+        Err(_) => {return false;},
+    };
+    let ret = is_isomorphic_subgraph_matching(
+        &subg, &superg,
+        compare_nodeweight, compare_edgeweight);
     ret
 }
