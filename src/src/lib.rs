@@ -215,7 +215,6 @@ pub extern "C" fn free_TripleStream(stream: *mut TripleStream){
 }
 
 fn normalize_n3(cval: *const c_char) -> Option<String> {
-//use cirihelper::{normalize_as_n3, free};
     if cval.is_null() {
         return None;
     }
@@ -226,7 +225,6 @@ fn normalize_n3(cval: *const c_char) -> Option<String> {
             Err(_) => None,
         };
         free(normalized);
-        eprintln!("asdf {:?}", ret);
         ret
     }
 }
