@@ -1,13 +1,4 @@
 include(CTest)
-include(FetchContent)
-
-FetchContent_Declare(
-	NQuadsRDF
-	GIT_REPOSITORY https://github.com/WhiteGobo/NQuadsRDF.git
-	#GIT_TAG 7f424c76698a0df4b500d30a5917eaa2e038e65a
-	FIND_PACKAGE_ARGS
-)
-FetchContent_MakeAvailable(NQuadsRDF)
 
 add_executable(BasicRDFComparator_testdriver
 	testdriver.c
@@ -41,4 +32,9 @@ add_test(NAME BasicRDFComparator::test4 COMMAND BasicRDFComparator_testdriver
 	"--conclusion" "${basepath}/data04-out.nq"
 	"--output-is-subgraph"
 	"--expect-failure"
+)
+
+add_test(NAME BasicRDFComparator::test5 COMMAND BasicRDFComparator_testdriver
+	"--premise" "${basepath}/data05-in.nq"
+	"--conclusion" "${basepath}/data05-out.nq"
 )

@@ -21,13 +21,17 @@
 //!    quad -> edge_node[lhead=cluster];
 //!}
 //!\enddot
-//!
+
+
+mod cirihelper;
+
 use std::fmt;
 use std::cmp::Ordering;
 use petgraph::Undirected;
 use petgraph::graphmap::GraphMap;
 use std::os::raw::c_char;
 use std::ffi::CStr;
+use cirihelper::{normalize_as_n3, free, strlen};
 
 
 pub enum GraphType {
@@ -210,6 +214,23 @@ pub extern "C" fn free_TripleStream(stream: *mut TripleStream){
     unsafe { let _ = Box::from_raw(stream); }
 }
 
+fn normalize_n3(cval: *const c_char) -> Option<String> {
+//use cirihelper::{normalize_as_n3, free};
+    if cval.is_null() {
+        return None;
+    }
+    unsafe{
+        let normalized = normalize_as_n3(cval, strlen(cval));
+        let ret = match unsafe {CStr::from_ptr(normalized)}.to_str() {
+            Ok(x) => Some(x.to_owned()),
+            Err(_) => None,
+        };
+        free(normalized);
+        eprintln!("asdf {:?}", ret);
+        ret
+    }
+}
+
 #[unsafe(no_mangle)]
 pub extern "C" fn append_TripleStream(
     subject_value: *const c_char, subject_type: u8,
@@ -217,26 +238,31 @@ pub extern "C" fn append_TripleStream(
     object_value: *const c_char, object_suffix: *const c_char,
     object_type: u8,
     graph: *const c_char, graph_type: u8,
-    stream: *mut TripleStream)
+    stream: *mut TripleStream) -> i8
 {
     let subj_w: &str = match unsafe {CStr::from_ptr(subject_value)}.to_str(){
         Ok(x) => x,
-        Err(_) => {return;},
+        Err(_) => {return 1;},
     };
     let pred_w: &str = match unsafe {CStr::from_ptr(predicate_value)}.to_str(){
         Ok(x) => x,
-        Err(_) => {return;},
+        Err(_) => {return 1;},
     };
-    let obj_w: &str = match unsafe {CStr::from_ptr(object_value)}.to_str(){
-        Ok(x) => x,
-        Err(_) => {return;},
+    let Object = match normalize_n3(object_value){
+        Some(x) => x,
+        None => {return 1;},
     };
+    let obj_w = Object.as_ref();
+    //let obj_w: &str = match unsafe {CStr::from_ptr(object_value)}.to_str(){
+    //    Ok(x) => x,
+    //    Err(_) => {return 1;},
+    //};
     let obj_s = if object_suffix.is_null() {
         None
     } else {
         match unsafe{CStr::from_ptr(object_suffix).to_str()} {
             Ok(x) => Some(x),
-            Err(_) => {return;},
+            Err(_) => {return 1;},
         }
     };
     let graph_s = if graph.is_null(){
@@ -244,15 +270,16 @@ pub extern "C" fn append_TripleStream(
     } else {
         match unsafe{CStr::from_ptr(graph).to_str()} {
             Ok(x) => Some(x),
-            Err(_) => {return;},
+            Err(_) => {return 1;},
         }
     };
     match unsafe {(*stream)
         .add_edge(subj_w, subject_type, pred_w, obj_w, obj_s, object_type, graph_s, graph_type)
     } {
         Ok(()) => {},
-        Err(()) => {},
+        Err(()) => {return 1;},
     };
+    return 0;
 }
 
 

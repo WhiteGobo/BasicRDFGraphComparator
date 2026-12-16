@@ -36,7 +36,7 @@ void free_TripleStream(TripleStream *stream);
  * Memory leak for object_suffix = NULL
  * and object_type = HELPER_LIB_GRAPH_LANG_LITERAL
  */
-void append_TripleStream(const char *subject_value,
+int8_t append_TripleStream(const char *subject_value,
                          uint8_t subject_type,
                          const char *predicate_value,
                          const char *object_value,

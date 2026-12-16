@@ -59,6 +59,11 @@ TripleStream* get_graph(const char* filepath){
 	TripleStream* graph = new_TripleStream();
 	err = nquads_parse_file(filepath,
 			(TripleHandler*) append_TripleStream, graph);
+	if(err != 0){
+		fprintf(stderr, "ERROR get_graph. Failed to parse file %s\n", filepath);
+		free_TripleStream(graph);
+		return NULL;
+	}
 	return graph;
 }
 
